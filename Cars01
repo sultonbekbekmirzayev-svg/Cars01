@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Oddiy Poyga O'yini</title>
+    <style>
+        body { text-align: center; background: #333; color: white; font-family: sans-serif; }
+        canvas { border: 5px solid #fff; background: #555; display: block; margin: 20px auto; }
+    </style>
+</head>
+<body>
+    <h1>Moshina O'yini</h1>
+    <p>Boshqarish: ← Chapga | O'ngga →</p>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let carX = 180;
+        let score = 0;
+        let obstacles = [];
+        let gameActive = true;
+
+        // Tugmalarni eshitish
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft" && carX > 0) carX -= 20;
+            if (e.key === "ArrowRight" && carX < 360) carX += 20;
+        });
+
+        function createObstacle() {
+            if (Math.random() < 0.03) {
+                obstacles.push({ x: Math.random() * 360, y: -40 });
+            }
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Bizning moshina (ko'k rangda)
+            ctx.fillStyle = "cyan";
+            ctx.fillRect(carX, 440, 40, 60);
+
+            // To'siqlar (qizil rangda)
+            ctx.fillStyle = "red";
+            for (let i = 0; i < obstacles.length; i++) {
+                obstacles[i].y += 5;
+                ctx.fillRect(obstacles[i].x, obstacles[i].y, 40, 60);
+
+                // To'qnashuvni tekshirish
+                if (obstacles[i].y > 400 && obstacles[i].y < 500 &&
+                    obstacles[i].x < carX + 40 && obstacles[i].x + 40 > carX) {
+                    gameActive = false;
+                    alert("O'yin tugadi! Ballingiz: " + score);
+                    location.reload();
+                }
+
+                // Ball yig'ish
+                if (obstacles[i].y > 500) {
+                    obstacles.splice(i, 1);
+                    score++;
+                }
+            }
+
+            createObstacle();
+            
+            // Ballni ko'rsatish
+            ctx.fillStyle = "white";
+            ctx.font = "20px Arial";
+            ctx.fillText("Ball: " + score, 10, 30);
+
+            requestAnimationFrame(update);
+        }
+
+        update();
+    </script>
+</body>
+</html>
